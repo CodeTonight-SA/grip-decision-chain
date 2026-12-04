@@ -19,7 +19,8 @@
 //               root. A match means the first K entries are byte-for-byte the
 //               data that manifest anchors. Whether that root truly sits in
 //               Bitcoin is the OTS proof's claim — this file does not check it;
-//               verify the attestation itself with: ots verify <manifest>.json.ots
+//               check it with: ots info <manifest>.json.ots, and compare the
+//               block's Merkle root in any block explorer
 //
 // verify-anchors.js remains the full audit (every batch, every manifest);
 // this file is the quick check, and it never claims more than it ran.
@@ -200,7 +201,8 @@
     console.log('chain OK   · ' + chain.rows.length +
       ' entries · links consistent · anchored prefix matches the published root');
     console.log('             this file does NOT check the Bitcoin attestation — do that with:');
-    console.log('             ots verify ' + (latest.proof || anchorsDir + '/<manifest>.json.ots'));
+    console.log('             ots info ' + (latest.proof || anchorsDir + '/<manifest>.json.ots') +
+      '   (then compare the block\'s Merkle root in any block explorer)');
     process.exit(0);
   }
 
@@ -275,7 +277,7 @@
         ' newer entries are link-checked only until the next anchor batch.');
     }
     console.log('chain OK   · links consistent · anchored prefix matches the published root');
-    console.log('             the Bitcoin attestation itself is not checked here — ots verify <manifest>.json.ots');
+    console.log('             the Bitcoin attestation itself is not checked here — ots info <manifest>.json.ots, then compare the Merkle root in any block explorer');
   }
 
   async function browserMain() {

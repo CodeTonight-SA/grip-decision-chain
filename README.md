@@ -4,7 +4,7 @@ A public, order-evident record of the decisions [GRIP](https://github.com/CodeTo
 AI shipped to its own codebase — and a way for anyone to check that the record hasn't been
 tampered with.
 
-**Live view:** https://codetonight-sa.github.io/grip-decision-chain/
+**Live view:** https://codetonight.co.za/grip-decision-chain/
 
 ## What's in it
 
@@ -24,19 +24,20 @@ allowlist, not a redaction: nothing else can leak because nothing else is ever w
 reordering any entry leaves a visible gap. It proves **order integrity and append-history** —
 the decisions are real commits, in the order they happened, with nothing quietly dropped.
 
-It is **not** an independent cryptographic signature, and while GRIP's source stays private it
-doesn't let an outsider confirm each hash against the repository. It lets you confirm the chain
-is internally consistent and unbroken.
+It is **not** an independent cryptographic signature. GRIP's source has been public since
+26 November 2026, at [grip-platform/GRIP](https://github.com/grip-platform/GRIP). It was published
+from a clean history, so an outsider still cannot confirm each of these hashes against it. The
+chain lets you confirm that it is internally consistent and unbroken.
 
 ## Verify it yourself
 
 No dependencies:
 
 ```bash
-curl -sO https://codetonight-sa.github.io/grip-decision-chain/idr-public.jsonl
-curl -sO https://codetonight-sa.github.io/grip-decision-chain/verify.js
+curl -sLO https://codetonight.co.za/grip-decision-chain/idr-public.jsonl
+curl -sLO https://codetonight.co.za/grip-decision-chain/verify.js
 mkdir -p anchors
-curl -sO --output-dir anchors https://codetonight-sa.github.io/grip-decision-chain/anchors/latest.json
+curl -sLO --output-dir anchors https://codetonight.co.za/grip-decision-chain/anchors/latest.json
 node verify.js idr-public.jsonl
 # → links OK · root <hex> · anchor OK — matches published anchor root   (exit 0)
 # → chain BROKEN at entry K / ANCHOR MISMATCH                            (exit 1)
@@ -46,20 +47,19 @@ node verify.js idr-public.jsonl
 Merkle root (real cryptography, from the public bytes alone), and — when the anchors file is
 beside the chain — checks the anchored prefix against the published anchor root. It does not
 check the Bitcoin attestation itself; the OTS proof is what attests that root in Bitcoin, and
-you verify it separately with `ots verify`. Without the anchors file, verify.js says plainly
+you check it separately, as shown below. Without the anchors file, verify.js says plainly
 that the cryptographic comparison was skipped.
 
-To verify the Bitcoin anchors too (still no dependencies, no Bitcoin node):
+To verify the Bitcoin anchors too, clone the repository, because the check reads every anchor
+manifest and proof:
 
 ```bash
-curl -sO https://codetonight-sa.github.io/grip-decision-chain/verify-anchors.js
-mkdir -p anchors
-curl -sO --output-dir anchors https://codetonight-sa.github.io/grip-decision-chain/anchors/state.json
+git clone --depth 1 https://github.com/CodeTonight-SA/grip-decision-chain && cd grip-decision-chain
 node verify-anchors.js idr-public.jsonl anchors
 # → chain OK · anchors OK — every anchor root recomputes from the public chain
 ```
 
-Or open the [live view](https://codetonight-sa.github.io/grip-decision-chain/) — the same check
+Or open the [live view](https://codetonight.co.za/grip-decision-chain/) — the same check
 runs in your browser on load, and you can paste [`verify.js`](./verify.js) into the console to
 re-run it against the loaded chain.
 
@@ -86,11 +86,16 @@ recomputable by anyone from the public file alone. A GitHub Actions pipeline in 
 
 The first anchor (rows 1–501, root `0bba0792…a7f1bcb4`) was stamped 2026-07-06 and confirmed in
 Bitcoin block **956992** (2026-07-07). Every later batch extends the coverage; the live page shows
-the newest confirmed block and any pending batch. Check any proof with the reference client:
+the newest confirmed block and any pending batch. Check any proof against Bitcoin with the
+reference client (`pip install opentimestamps-client`) and a block explorer:
 
 ```bash
-ots verify anchors/anchor-manifest-501-2026-07-06.json.ots
+ots info anchors/anchor-manifest-3996.json.ots
+# → BitcoinBlockHeaderAttestation(977388) and, on the next line, that block's Merkle root
 ```
+
+The Merkle root must be the one that https://mempool.space/block/977388, or any other explorer,
+shows for that block. If you run a Bitcoin node, `ots verify` does the same check in one step.
 
 ---
 

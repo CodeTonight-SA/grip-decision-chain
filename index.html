@@ -96,7 +96,7 @@
     line-height: 1.5; padding: 1rem 1.1rem; border-radius: 5px; overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
-  pre code { background: none; padding: 0; }
+  pre code, section.explain pre code { background: none; padding: 0; }
   pre .c { color: #9aa3b8; }
   a.repo { color: var(--accent); text-decoration: none; border-bottom: 1px solid currentColor; }
   a.repo:hover { color: var(--ink); }
@@ -141,7 +141,7 @@
 
   <div class="anchor" id="anchor-panel" role="note">
     <span class="badge">⛓ BITCOIN-ANCHORED</span>
-    <span class="detail" id="anchor-detail">The chain's Merkle root <code>66ae70fd…42b7c5d2</code> is committed to Bitcoin per the published OpenTimestamps proof. Latest confirmed attestation at the last page update: <b>block 966381</b>, over the first <b>1505</b> decisions; the live check fetches the current tip. Verify the attestation itself node-free — no trust in this page required — with the OpenTimestamps client: <code>ots verify &lt;manifest&gt;.json.ots</code>.</span>
+    <span class="detail" id="anchor-detail">The chain's Merkle root <code>6b2b6692…fd5d6014</code> is committed to Bitcoin per the published OpenTimestamps proof. Latest confirmed attestation at the last page update: <b>block 977388</b>, over the first <b>3996</b> decisions; the live check fetches the current tip. To check the attestation yourself, with no Bitcoin node and no trust in this page, run <code>ots info &lt;manifest&gt;.json.ots</code> and compare the block's Merkle root in any block explorer.</span>
   </div>
 
   <div class="meta-row" id="meta"></div>
@@ -160,9 +160,11 @@
       <code>what/why/how/when</code> reasoning — only the commit hash, its subject, its timestamp, a pointer to the previous
       commit, and plain-language reasoning. No code, no diffs, no file paths, no client data: an allowlist by construction.
       Because <code>prev_sha</code> links every row to the one before it, deleting or reordering an entry leaves a visible
-      gap. It proves <b>order integrity and append-history</b>. It is <i>not</i> an independent cryptographic signature, and
-      (while GRIP's source stays private) it does not let an outsider confirm each hash against the repository — it lets you
-      confirm the chain is internally consistent and unbroken. The chain's Merkle root, however,
+      gap. It proves <b>order integrity and append-history</b>. It is <i>not</i> an independent cryptographic signature.
+      GRIP's source has been public since 26 November 2026, at
+      <a class="repo" href="https://github.com/grip-platform/GRIP">grip-platform/GRIP</a>. It was published from a clean
+      history, so an outsider still cannot confirm each of these hashes against it. The chain lets you confirm that it is
+      internally consistent and unbroken. The chain's Merkle root, however,
       <b>is</b> independently committed to Bitcoin — in cumulative batches, with every OpenTimestamps proof
       published in this repo so anyone can check it node-free, a proof neither we nor anyone can forge or backdate —
       and the Ed25519 signature witness is on the
@@ -176,24 +178,24 @@
     <h2 style="margin-top:1.5rem">Verify it yourself</h2>
     <p>The same check this page ran, as a standalone script. Save the chain and run it — no dependencies:</p>
 <pre><code><span class="c"># fetch the chain, the verifier and the anchor tip, then run it</span>
-curl -sO https://codetonight-sa.github.io/grip-decision-chain/idr-public.jsonl
-curl -sO https://codetonight-sa.github.io/grip-decision-chain/verify.js
-mkdir -p anchors && curl -sO --output-dir anchors https://codetonight-sa.github.io/grip-decision-chain/anchors/latest.json
+curl -sLO https://codetonight.co.za/grip-decision-chain/idr-public.jsonl
+curl -sLO https://codetonight.co.za/grip-decision-chain/verify.js
+mkdir -p anchors && curl -sLO --output-dir anchors https://codetonight.co.za/grip-decision-chain/anchors/latest.json
 node verify.js idr-public.jsonl
 <span class="c"># → links OK · root … · anchor OK — matches the published anchor root   (exit 0)   |   chain BROKEN / ANCHOR MISMATCH  (exit 1)</span></code></pre>
     <p>Or paste <a class="repo" href="verify.js">verify.js</a> into your browser console on this page — it reads the
       already-loaded chain and prints the same verdict.</p>
 
-    <p>To verify the <b>Bitcoin anchors</b> too — still no dependencies, no Bitcoin node:</p>
-<pre><code><span class="c"># recompute every anchor root from the chain, then check a proof with the ots client</span>
-curl -sO https://codetonight-sa.github.io/grip-decision-chain/verify-anchors.js
-mkdir -p anchors
-curl -sO --output-dir anchors https://codetonight-sa.github.io/grip-decision-chain/anchors/state.json
+    <p>To verify the <b>Bitcoin anchors</b> too, with no Bitcoin node:</p>
+<pre><code><span class="c"># clone the repository: it holds every anchor manifest and proof, and each root recomputes from the chain</span>
+git clone --depth 1 https://github.com/CodeTonight-SA/grip-decision-chain && cd grip-decision-chain
 node verify-anchors.js idr-public.jsonl anchors
-curl -sO --output-dir anchors https://codetonight-sa.github.io/grip-decision-chain/anchors/anchor-manifest-501-2026-07-06.json
-curl -sO --output-dir anchors https://codetonight-sa.github.io/grip-decision-chain/anchors/anchor-manifest-501-2026-07-06.json.ots
-ots verify anchors/anchor-manifest-501-2026-07-06.json.ots
-<span class="c"># → chain OK · anchors OK   |   ots confirms the Bitcoin block attestation</span></code></pre>
+<span class="c"># → chain OK · anchors OK</span>
+
+<span class="c"># then check one proof against Bitcoin (pip install opentimestamps-client)</span>
+ots info anchors/anchor-manifest-3996.json.ots
+<span class="c"># → BitcoinBlockHeaderAttestation(977388) and, on the next line, that block's Merkle root:</span>
+<span class="c">#   compare it with https://mempool.space/block/977388 or any other explorer</span></code></pre>
   </section>
 
   <footer>
@@ -412,7 +414,7 @@ function dayOf(iso) {
   } else if (conf && latest.anchored_rows > conf.rows) {
     html += 'Entries beyond ' + conf.rows + ' await the next batch. ';
   }
-  html += 'Verify the attestation node-free — no trust in this page required — with <code>ots verify &lt;manifest&gt;.json.ots</code>: '
+  html += 'To check the attestation with no Bitcoin node and no trust in this page, run <code>ots info &lt;manifest&gt;.json.ots</code> and compare the block\'s Merkle root in any block explorer: '
     + (pend ? '<a class="repo" href="' + pend.proof + '">pending proof</a> · ' : '')
     + (conf ? '<a class="repo" href="' + conf.proof + '">confirmed proof</a> · ' : '')
     + '<a class="repo" href="verify-anchors.js">verify-anchors.js</a> recomputes every root from the public chain.';
@@ -432,7 +434,7 @@ function dayOf(iso) {
       const total = (window.GRIP_CHAIN && window.GRIP_CHAIN.length) || raw.length;
       if (ok && verdict && verdict.classList.contains('ok')) {
         verdict.innerHTML = '<span class="badge">✓ ROOT MATCHES PUBLISHED ANCHOR</span>' +
-          '<span class="detail">first ' + conf.rows + ' decisions recompute in your browser to the published anchor root — the manifest attests Bitcoin block ' + conf.confirmed_block + '; confirm the attestation itself with ots verify' +
+          '<span class="detail">first ' + conf.rows + ' decisions recompute in your browser to the published anchor root — the manifest attests Bitcoin block ' + conf.confirmed_block + '; check the attestation itself with ots info and a block explorer' +
           (total > conf.rows ? ' · ' + (total - conf.rows) + ' newer entries link‑checked, awaiting the next anchor batch' : '') + '</span>';
       } else if (!ok && verdict) {
         verdict.className = 'verdict bad';

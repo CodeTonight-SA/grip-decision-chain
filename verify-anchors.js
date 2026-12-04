@@ -10,13 +10,14 @@
 //   1. the chain links (prev_sha of each entry equals the previous sha),
 //   2. every anchor manifest's RFC-6962 Merkle root recomputes exactly from
 //      the first K raw lines of idr-public.jsonl,
-//   3. every manifest and OTS proof file exists (check the Bitcoin
-//      attestation itself with the reference client: ots verify PROOF).
+//   3. every manifest and OTS proof file exists. To check a Bitcoin
+//      attestation itself, run `ots info PROOF` with the reference client and
+//      compare the block's Merkle root in any block explorer. (`ots verify`
+//      does it in one step, but it needs a Bitcoin node.)
 //
-// Usage:
-//   curl -sO https://codetonight-sa.github.io/grip-decision-chain/idr-public.jsonl
-//   curl -sO https://codetonight-sa.github.io/grip-decision-chain/verify-anchors.js
-//   mkdir -p anchors && curl -sO --output-dir anchors https://codetonight-sa.github.io/grip-decision-chain/anchors/state.json
+// Usage, from a clone, because step 3 reads every manifest and proof:
+//   git clone --depth 1 https://github.com/CodeTonight-SA/grip-decision-chain
+//   cd grip-decision-chain
 //   node verify-anchors.js idr-public.jsonl anchors
 //
 //   # -> chain OK · anchors OK       (exit 0)
@@ -169,8 +170,8 @@ async function main() {
     process.exit(1);
   }
   console.log('anchors OK · ' + anchors.length + ' anchor(s) · every root '
-    + 'recomputes from the public chain · check each Bitcoin attestation '
-    + 'node-free with: ots verify PROOF');
+    + 'recomputes from the public chain · check a Bitcoin attestation with '
+    + 'no node: ots info PROOF, then compare the Merkle root in any block explorer');
 }
 
 main().catch((e) => {

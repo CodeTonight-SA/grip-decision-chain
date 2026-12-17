@@ -1,8 +1,8 @@
 # GRIP — Decision Chain
 
-A public, order-evident record of the decisions [GRIP](https://github.com/CodeTonight-SA/GRIP)'s
-AI shipped to its own codebase — and a way for anyone to check that the record hasn't been
-tampered with.
+A public, order-evident record of the decisions [GRIP](https://github.com/grip-platform/GRIP)'s
+AI shipped to its own codebase — and a way for anyone to check that record
+against its Bitcoin anchors.
 
 **Live view:** https://codetonight.co.za/grip-decision-chain/
 
@@ -14,15 +14,23 @@ tampered with.
 {"sha": "...", "subject": "feat(precog): P6 — warm-start reads signed context-chain", "ts": "2026-06-10T11:12:51+02:00", "prev_sha": "..."}
 ```
 
-Four fields, by construction — the commit hash, its one-line subject, its timestamp, and the
-hash of the entry before it. **No code, no diffs, no file paths, no client data.** It's an
-allowlist, not a redaction: nothing else can leak because nothing else is ever written.
+Every row has four fields: the commit hash, its one-line subject, its timestamp, and the hash
+of the entry before it. All rows after the first 53 add four plain-language fields: `what`, `why`, `how` and `when`.
+**No source files and no diffs.**
+
+The fields are an allowlist, but their text comes from commit messages. So a row can name a
+file, and some rows named a person or a personal matter. That text has been replaced since:
+see [Redacted rows and the anchors](#redacted-rows-and-the-anchors-2026-09-22) below.
 
 ## What it proves
 
-`prev_sha` links every row to the one before it, so the file is **order-evident**: removing or
-reordering any entry leaves a visible gap. It proves **order integrity and append-history** —
-the decisions are real commits, in the order they happened, with nothing quietly dropped.
+`prev_sha` links every row to the one before it, and each Bitcoin anchor commits to the leaf
+hashes of the first rows of the file. So the file is **order-evident**: removing or reordering
+an anchored row changes a root, and the anchor check fails. A change to an anchored row's text
+fails the same check, with one exception. A row that carries `leaf_sha256` is checked by that
+stored hash of its original line, so the checks do not cover its present text (see
+[Redacted rows and the anchors](#redacted-rows-and-the-anchors-2026-09-22) below). The checks
+also do not show that every commit was recorded.
 
 It is **not** an independent cryptographic signature. GRIP's source has been public since
 26 November 2026, at [grip-platform/GRIP](https://github.com/grip-platform/GRIP). It was published
@@ -65,15 +73,19 @@ re-run it against the loaded chain.
 
 ## How it stays current
 
-Rows are appended by [`lib/idr_public_emitter.py`](https://github.com/CodeTonight-SA/GRIP) in the
-GRIP repo (idempotent by sha — a commit is never recorded twice), then synced here. The chain
-only ever grows; it is never rewritten.
+Rows are appended by [`lib/idr_public_emitter.py`](https://github.com/grip-platform/GRIP/blob/main/lib/idr_public_emitter.py) in the
+GRIP repo (idempotent by sha — a commit is never recorded twice), then synced here. On
+17 December 2026 all 29 anchors recomputed from the file, and the newest row was dated
+24 November 2026. Some rows have had text replaced after they were anchored, and each of those
+keeps the hash of its original line (see
+[Redacted rows and the anchors](#redacted-rows-and-the-anchors-2026-09-22) below).
 
 ## How it stays anchored
 
 The chain is committed to Bitcoin in **cumulative batches** via OpenTimestamps. Batch K anchors
-the RFC-6962 Merkle root over the first K raw lines of `idr-public.jsonl`, so the root is
-recomputable by anyone from the public file alone. A GitHub Actions pipeline in this repo
+the RFC-6962 Merkle root over the leaf hashes of the first K rows of `idr-public.jsonl`. A
+row's leaf hash is the hash of its line, or its stored `leaf_sha256` when it has one (see
+below). So anyone can recompute the root from the public file alone. A GitHub Actions pipeline in this repo
 (`.github/workflows/anchor.yml` + `scripts/anchor.py`):
 
 - **stamps** a new batch when >= 25 entries accumulate since the last anchor (or after 24 h of
@@ -105,11 +117,16 @@ mechanism on itself: why did the AI do this, visibly.*
 ## Redacted rows and the anchors (2026-09-22)
 
 Some rows of `idr-public.jsonl` have had a person's name or a personal matter
-replaced by the redaction shield (`[PERSON-n]` tokens) after they were anchored.
+replaced by the redaction shield after they were anchored. A marker such as `[redacted]` or
+`[PERSON-n]` usually shows where the text was.
 Such a row carries `leaf_sha256`: the RFC 6962 leaf hash, `SHA-256(0x00 || the
 exact pre-redaction line)`. `verify.js`, `verify-anchors.js` and `scripts/anchor.py`
 use that value as the row's leaf when it is present and hash the served bytes
 otherwise, so every published anchor still recomputes from this file without
-the redacted text. A redacted row cannot hide: its `sha`, `prev_sha`, `ts` and
-position are unchanged, and the token is visible in the subject. What the field
+the redacted text. A redacted row cannot hide: it keeps its place in the file, and
+it carries `leaf_sha256`, which only a row changed after its anchor has. The checks do not cover
+the rest of its present text. What the field
 does not let you do is verify the redacted words themselves — by design.
+
+A row that was redacted before its first anchor shows a marker and carries no `leaf_sha256`:
+its anchored bytes are the redacted ones.

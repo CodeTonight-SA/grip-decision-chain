@@ -16,6 +16,7 @@ against its Bitcoin anchors.
 
 Every row has four fields: the commit hash, its one-line subject, its timestamp, and the hash
 of the entry before it. All rows after the first 53 add four plain-language fields: `what`, `why`, `how` and `when`.
+A row whose text was replaced after its anchor also carries `leaf_sha256`.
 **No source files and no diffs.**
 
 The fields are an allowlist, but their text comes from commit messages. So a row can name a

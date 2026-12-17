@@ -129,7 +129,7 @@
     <h1>The AI's decisions, in order.</h1>
     <p class="lede">Every card below is a <b>real decision</b> GRIP's AI shipped to its own codebase — and now carries the
       <b>what, why, how and when</b> behind it. Each one holds the hash of the decision before it, so removing or reordering
-      any entry <b>breaks the chain visibly</b>. The check runs in your browser on load. You don't have to trust this page;
+      an anchored entry <b>breaks the chain visibly</b>. The check runs in your browser on load. You don't have to trust this page;
       <b>verify it yourself</b>.</p>
     <p class="lede" style="margin-top:.65rem;font-size:.92rem">This is the public face of GRIP's <b>IDR decision record</b> — the order-evident leg of a three-part cryptographic causation system: IDR decision record · signed memory chain · deterministic citation provenance. A check of an Ed25519 signature that runs in your own browser is on the <a class="repo" href="https://happiverse.grip-web.com">happiverse proof surface</a>.</p>
   </header>
@@ -160,7 +160,7 @@
       <code>what/why/how/when</code> reasoning — only the commit hash, its subject, its timestamp, a pointer to the previous
       commit, and plain-language reasoning. No source files and no diffs: the fields are an allowlist by construction. Their text
       comes from commit messages, so a row can name a file. Some rows have had a person's name or a personal matter replaced
-      after they were anchored. Each of those keeps the hash of its original line, so the anchors still verify, but the
+      after they were anchored. Each of those keeps the hash of its original line in the field <code>leaf_sha256</code>, so the anchors still verify, but the
       checks do not cover the present text of such a row
       (<a class="repo" href="https://github.com/CodeTonight-SA/grip-decision-chain#redacted-rows-and-the-anchors-2026-09-22">the README</a> explains).
       Because <code>prev_sha</code> links every row to the one before it, deleting or reordering an entry leaves a visible

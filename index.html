@@ -129,9 +129,9 @@
     <h1>The AI's decisions, in order.</h1>
     <p class="lede">Every card below is a <b>real decision</b> GRIP's AI shipped to its own codebase — and now carries the
       <b>what, why, how and when</b> behind it. Each one holds the hash of the decision before it, so removing or reordering
-      any entry <b>breaks the chain visibly</b>. The check runs in your browser on load. You don't have to trust this page;
+      an anchored entry <b>breaks the chain visibly</b>. The check runs in your browser on load. You don't have to trust this page;
       <b>verify it yourself</b>.</p>
-    <p class="lede" style="margin-top:.65rem;font-size:.92rem">This is the public face of GRIP's <b>IDR decision record</b> — the order-evident leg of a three-part cryptographic causation system: IDR decision record · signed memory chain · deterministic citation provenance. Full signing, Merkle inclusion proofs, and in-browser witness are on the <a class="repo" href="https://happiverse.grip-web.com">happiverse proof surface</a> (HAPPI/1.3).</p>
+    <p class="lede" style="margin-top:.65rem;font-size:.92rem">This is the public face of GRIP's <b>IDR decision record</b> — the order-evident leg of a three-part cryptographic causation system: IDR decision record · signed memory chain · deterministic citation provenance. A check of an Ed25519 signature that runs in your own browser is on the <a class="repo" href="https://happiverse.grip-web.com">happiverse proof surface</a>.</p>
   </header>
 
   <div id="verdict" class="verdict" role="status" aria-live="polite">
@@ -158,9 +158,16 @@
     <h2 style="margin-top:1.5rem">What this proves — and what it doesn't</h2>
     <p>This is an <b>order-evident hash chain</b>. Each row is <code>{sha, subject, ts, prev_sha}</code> plus the optional
       <code>what/why/how/when</code> reasoning — only the commit hash, its subject, its timestamp, a pointer to the previous
-      commit, and plain-language reasoning. No code, no diffs, no file paths, no client data: an allowlist by construction.
+      commit, and plain-language reasoning. No source files and no diffs: the fields are an allowlist by construction. Their text
+      comes from commit messages, so a row can name a file. Some rows have had a person's name or a personal matter replaced
+      after they were anchored. Each of those keeps the hash of its original line in the field <code>leaf_sha256</code>, so the anchors still verify, but the
+      checks do not cover the present text of such a row
+      (<a class="repo" href="https://github.com/CodeTonight-SA/grip-decision-chain#redacted-rows-and-the-anchors-2026-09-22">the README</a> explains).
+      Other rows were redacted before their first anchor, and the anchors cover those as they stand. The checks do not show
+      that every commit was recorded.
       Because <code>prev_sha</code> links every row to the one before it, deleting or reordering an entry leaves a visible
-      gap. It proves <b>order integrity and append-history</b>. It is <i>not</i> an independent cryptographic signature.
+      gap. Each Bitcoin anchor commits to the first rows of the file, so removing or reordering an anchored row fails the
+      anchor check. It is <i>not</i> an independent cryptographic signature.
       GRIP's source has been public since 26 November 2026, at
       <a class="repo" href="https://github.com/grip-platform/GRIP">grip-platform/GRIP</a>. It was published from a clean
       history, so an outsider still cannot confirm each of these hashes against it. The chain lets you confirm that it is
@@ -171,7 +178,7 @@
       <a class="repo" href="https://happiverse.grip-web.com">happiverse surface</a>.</p>
     <p>This page is the order-evident public face of GRIP's IDR decision record — one of three legs of its cryptographic
       causation system (IDR decision record / signed memory chain / <code>cite.verify</code> citation provenance), all
-      conformant with the HAPPI/1.3 protocol. For signed, Merkle-rooted, in-browser-verifiable entries, see the
+      conformant with the HAPPI/1.3 protocol. For a signature that you can re-check in your own browser, see the
       <a class="repo" href="https://happiverse.grip-web.com">happiverse proof surface</a>: that surface answers
       "is the signature valid?"; this page answers "did the order change?"</p>
 

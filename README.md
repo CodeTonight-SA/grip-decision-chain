@@ -124,9 +124,10 @@ Such a row carries `leaf_sha256`: the RFC 6962 leaf hash, `SHA-256(0x00 || the
 exact pre-redaction line)`. `verify.js`, `verify-anchors.js` and `scripts/anchor.py`
 use that value as the row's leaf when it is present and hash the served bytes
 otherwise, so every published anchor still recomputes from this file without
-the redacted text. A redacted row cannot hide: it keeps its place in the file, and
-it carries `leaf_sha256`, which only a row changed after its anchor has. The checks do not cover
-the rest of its present text. What the field
+the redacted text. A redacted row is visible as one: it keeps its place in the file, and
+it carries `leaf_sha256`. On 17 December 2026 none of the 199 rows with that field still hashed
+to its stored value, so each was changed after its anchor. The checks do not cover the present
+text of such a row. What the field
 does not let you do is verify the redacted words themselves — by design.
 
 A row that was redacted before its first anchor shows a marker and carries no `leaf_sha256`:

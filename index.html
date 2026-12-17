@@ -163,6 +163,8 @@
       after they were anchored. Each of those keeps the hash of its original line in the field <code>leaf_sha256</code>, so the anchors still verify, but the
       checks do not cover the present text of such a row
       (<a class="repo" href="https://github.com/CodeTonight-SA/grip-decision-chain#redacted-rows-and-the-anchors-2026-09-22">the README</a> explains).
+      Other rows were redacted before their first anchor, and the anchors cover those as they stand. The checks do not show
+      that every commit was recorded.
       Because <code>prev_sha</code> links every row to the one before it, deleting or reordering an entry leaves a visible
       gap. Each Bitcoin anchor commits to the first rows of the file, so removing or reordering an anchored row fails the
       anchor check. It is <i>not</i> an independent cryptographic signature.
